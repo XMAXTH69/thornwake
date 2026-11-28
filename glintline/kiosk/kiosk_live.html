@@ -220,6 +220,7 @@ function pageCar(kind, vid, f) {       // own_ / buy_ / drive_ / browse_ / rent_
   if (kind === 'rent') h += '<div class="abs soft fade" style="left:' + (C[0] + 50) + 'px;top:' + (C[3] - 80) + 'px;font-size:34px">Rent for 5 minutes  ·  touch BUY to own it</div>';
   return h + buttons(own ? (plane ? 'FLY' : 'DRIVE') : kind === 'rent' ? 'RENT' : 'BUY', true, plane ? (kind === 'buy' && (v.kind !== 'ship' || v.rent) ? 'RENT' : kind === 'rent' ? 'BUY' : 'BACK') : own ? 'CUSTOMISE' : null);   // 25 Nov owner: 'arrows: rent' unclear -> the chip names where it goes
 }
+var ICON3D = {'PAINT': 'paint', 'LIGHT LINE': 'line', 'UNDERGLOW': 'underglow', 'SHIELD': 'shield', 'FAVOURITE': 'fav'};
 function pageMenu(vid, i) {
   var v = CAT.vehicles[vid], T = CAT.menu.filter(function (t) { return t[0] !== 'DRIVE'; }), n = T.length, C = CARD, gap = n <= 4 ? 30 : 14, tw = (C[2] - C[0] - 80 - gap * (n - 1)) / n, y0 = C[1] + 226, y1 = C[3] - 30;   // 25 Nov owner: taller tiles so stacked words fit
   var h = base('CUSTOMISE · ' + v.name, [i, n]) + card() + carImg(v.render, [C[0] + 420, C[1] + 18, C[2] - 420, C[1] + 210]);
@@ -227,16 +228,13 @@ function pageMenu(vid, i) {
     var x0 = C[0] + 40 + j * (tw + gap), on = j === i, cx = tw / 2, col = on ? 'var(--accent)' : 'var(--soft)', ic = '';
     if (t[0] === 'UPGRADES') ic = '<img src="live/img/motor.webp" style="position:absolute;left:10px;top:24px;width:' + (tw - 20) + 'px;height:100px;object-fit:contain;opacity:' + (on ? 1 : .55) + '">';
     else if (t[0] === 'WHEELS' || t[0] === 'RIMS') ic = '<img src="live/img/blade5.webp" style="position:absolute;left:8px;top:18px;width:' + (tw - 16) + 'px;height:120px;object-fit:contain;opacity:' + (on ? 1 : .55) + '">';
-    else if (t[0] === 'PAINT') ic = [0, 1, 2].map(function (q) { return '<i style="position:absolute;left:' + (cx - 46 + q * 30) + 'px;top:56px;width:34px;height:52px;border-radius:50%;background:' + ['var(--accent)', 'var(--hi)', 'var(--soft)'][q] + ';opacity:' + (on ? 1 : .55) + '"></i>'; }).join('');
-    else if (t[0] === 'LIGHT LINE') ic = '<i style="position:absolute;left:16px;right:16px;top:72px;height:14px;border-radius:7px;background:linear-gradient(90deg,transparent,' + col + ');box-shadow:0 0 18px ' + col + '"></i>';
-    else if (t[0] === 'UNDERGLOW') ic = '<i style="position:absolute;left:' + (cx - 50) + 'px;top:80px;width:100px;height:40px;border-radius:50%;background:var(--accent);filter:blur(10px);opacity:' + (on ? 1 : .5) + '"></i><i style="position:absolute;left:' + (cx - 44) + 'px;top:50px;width:88px;height:30px;border-radius:14px;background:' + (on ? 'var(--text)' : 'var(--soft)') + '"></i>';
-    else if (t[0] === 'SHIELD') ic = '<i style="position:absolute;left:' + (cx - 48) + 'px;top:34px;width:96px;height:96px;box-sizing:border-box;border-radius:50%;border:6px solid ' + col + '"></i>' + star(cx, 82, 28, col).replace('class="abs ', 'style="position:absolute;left:' + (cx - 31) + 'px;top:51px" class="');
-    else if (t[0] === 'FAVOURITE') ic = star(cx, 82, 44, col, .4).replace(/class="abs [^"]*" style="[^"]*"/, 'style="position:absolute;left:' + (cx - 48) + 'px;top:34px"');
+    else if (ICON3D[t[0]]) ic = '<img src="live/img/icon_' + ICON3D[t[0]] + '.webp" style="position:absolute;left:12px;top:26px;width:' + (tw - 24) + 'px;height:104px;object-fit:contain;opacity:' + (on ? 1 : .55) + '">';   // 26 Nov v3: 3D icons (render_kiosk_icons.py) replace the flat CSS shapes
     else ic = '<svg style="position:absolute;left:' + (cx - 40) + 'px;top:36px" width="84" height="92"><polygon fill="' + col + '" points="6,2 80,46 6,90 26,46"/></svg>';
     h += '<div class="abs tile' + (on ? ' on' : '') + ' fade" style="' + box(x0, y0, x0 + tw, y1) + ';border-radius:22px;align-items:flex-start;background:rgba(var(--tabRGB),' + (on ? .94 : .67) + ')">' + ic +
       '<div style="position:absolute;left:0;right:0;top:182px;text-align:center;font-size:36px;white-space:nowrap;color:' + (on ? 'var(--text)' : 'var(--soft)') + '" data-fit="' + (tw - 14) + '">' + esc(t[0]) + '</div>' +
       (t[1].indexOf(' · ') > 0   // 25 Nov owner: 'Tyres · rims · spinners' was squeezed onto one tiny line -> one word per line, normal size
-        ? t[1].split(' · ').map(function (w, k, A) { return '<div class="soft" style="position:absolute;left:0;right:0;top:' + (244 + k * 36) + 'px;text-align:center;font-size:30px;white-space:nowrap" data-fit="' + (tw - 14) + '">' + esc(w.charAt(0).toUpperCase() + w.slice(1)) + '</div>'; }).join('')
+        ? t[1].split(' · ').map(function (w, k, A) { var big = A.length <= 3, fs = big ? 30 : 25, st = big ? 36 : 29, t0 = big ? 244 : 236;   // 26 Nov: UPGRADES lists 5 parts -> smaller, tighter lines so all fit
+            return '<div class="soft" style="position:absolute;left:0;right:0;top:' + (t0 + k * st) + 'px;text-align:center;font-size:' + fs + 'px;white-space:nowrap" data-fit="' + (tw - 14) + '">' + esc(w.charAt(0).toUpperCase() + w.slice(1)) + '</div>'; }).join('')
         : '<div class="soft" style="position:absolute;left:0;right:0;top:262px;text-align:center;font-size:30px;white-space:nowrap" data-fit="' + (tw - 14) + '">' + esc(t[1]) + '</div>') + '</div>';
   });
   return h + buttons('OPEN', true, 'BACK', true);
@@ -285,7 +283,7 @@ function build0(f) {
     return { key: a[0], car: p, html: pageWheelItem(a[0], p, f) };
   if (p === 'shield') return { key: 'shield', car: 's', html: pageShield(f) };
   if (a[0] === 'ug' && ugKnown(p.slice(3))) return { key: 'ug', car: p.slice(3).replace(/_own$/, ''), html: pageUg(p.slice(3), f) };
-  if (a.length === 2 && a[1] === 'drive' && CAT.sub_title[a[0]] && a[0] !== 'paint') return { key: 'drive' + a[0], car: 'd', html: pageSubDrive(a[0]) };
+  if (a.length === 2 && a[1] === 'drive' && CAT.sub_title[a[0]] && a[0] !== 'paint') return { key: 'drive' + a[0], car: 'd', html: pageSubDrive(a[0], f) };
   return null;
 }
 function show() {

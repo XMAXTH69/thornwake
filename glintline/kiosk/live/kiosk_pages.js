@@ -33,8 +33,10 @@ function driveTile() {
     '<div class="abs ctr hi fade" style="top:' + (C[1] + 490) + 'px;font-size:42px">Touch DRIVE · your vehicle waits on the start pad</div>' +
     '<div class="abs ctr soft fade" style="top:' + (C[1] + 556) + 'px;font-size:34px">BACK for more paint, parts, lines, rims or a shield</div>';
 }
-function pageSubDrive(kind) {
-  var n = { upg: CAT.upg.list.length, trail: CAT.trails.length, rims: CAT.rims.length, shield: 1, ug: CAT.ug.pats.length + CAT.ug.tones.length }[kind];
+function pageSubDrive(kind, f) {
+  // 28 Nov: underglow dots = what this car lists (corner patterns 8-12 only for the MONSTER, same rule as pageUg)
+  var ugPats = f && f.uc === 'monster' ? CAT.ug.pats.length : Math.min(8, CAT.ug.pats.length);
+  var n = { upg: CAT.upg.list.length, trail: CAT.trails.length, rims: CAT.rims.length, shield: 1, ug: ugPats + CAT.ug.tones.length }[kind];
   return base(CAT.sub_title[kind], dots(n, n)) + card() + driveTile() + buttons('DRIVE', true, 'BACK', false);
 }
 
