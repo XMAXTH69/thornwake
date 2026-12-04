@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station boards</title>
+<style>
+:root{--panel:#F2F4F6;--pale:#C8CFD6;--mid:#8A949E;--ink:#2B3038;--ice:#7FD6FF;
+--violet:#7B61FF;--magenta:#E0409A;--lime:#8CCB2E;--orange:#FF8A1F}
+*{box-sizing:border-box;margin:0}
+html,body{width:3840px;height:1440px;overflow:hidden;background:var(--panel);color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif}
+#g{display:grid;grid-template-columns:repeat(3,1280px);grid-template-rows:repeat(2,720px)}
+.st{width:1280px;height:720px;padding:18px 30px 0;background:var(--panel);border-bottom:4px solid var(--ice);overflow:hidden}
+header{height:84px;display:flex;justify-content:space-between;align-items:flex-start}
+h1{font-size:50px;letter-spacing:.06em;font-weight:700;line-height:1}.sub{font-size:20px;color:var(--mid);margin-top:4px;letter-spacing:.05em}
+.reset{font-size:19px;color:var(--mid);text-align:right}.reset b{display:block;font-size:30px;color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;height:600px}
+.board{display:grid;grid-template-rows:auto 1fr 1fr;gap:10px;min-height:0}
+.bt{font-size:26px;font-weight:700;letter-spacing:.05em}.bt small{font-size:17px;color:var(--mid);font-weight:400;margin-left:10px}
+.panel{background:#fff;border:2px solid var(--pale);border-radius:10px;padding:8px 16px;min-height:0;overflow:hidden}
+.ph{font-size:17px;font-weight:700;letter-spacing:.14em;color:var(--mid);margin-bottom:2px}
+.row{display:flex;align-items:center;height:30px;font-size:22px;border-top:1px solid #E6EAEE}
+.row:first-of-type{border-top:0}
+.rk{width:30px;color:var(--mid);font-size:17px}.dot{width:13px;height:13px;border-radius:50%;margin-right:10px;background:var(--pale);flex:none}
+.nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.nt{color:var(--mid);font-size:16px;margin-right:12px;white-space:nowrap}.vl{font-weight:700;min-width:90px;text-align:right;white-space:nowrap}
+.empty{font-size:21px;color:var(--mid);padding-top:20px}
+</style></head><body><div id="g"></div>
+<script>
+var N=5;
+var ST=[
+["garage","GARAGE","who made their truck look best","MOST GLINTS SPENT","on cosmetics","MOST COSMETICS","owned","No cosmetics bought yet","No cosmetics bought yet"],
+["trading","TRADING","the Exchange floor","BIGGEST TRADE PROFIT","one trade","MOST TRADES","finished","No profitable trade yet","No trades yet"],
+["hq","TEAM HQ","four crews, one trophy shelf","TEAM POINTS","last round shown","BEST PLAYER PER TEAM","most glints banked","No points yet","Nobody yet"],
+["join","JOIN A TEAM","pick a side and ride","TEAMS","size now, win streaks","NEWEST MEMBERS","first time on a team","No teams yet","Be the first to join"],
+["lounge","LOUNGE","the regulars","LONGEST TIME PLAYED","in the range","MOST ROUNDS PLAYED","in a truck","Nobody has played yet","Nobody has played yet"]];
+var COL={VIOLET:"var(--violet)",MAGENTA:"var(--magenta)",LIME:"var(--lime)",ORANGE:"var(--orange)"};
+function D(x){try{return decodeURIComponent(x)}catch(e){return x}}
+function esc(x){return String(x).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function parse(){var o={},h=location.hash.replace(/^#/,"");h.split("&").forEach(function(p){var i=p.indexOf("=");if(i>0)o[p.slice(0,i)]=p.slice(i+1)});return o}
+function list(v){if(!v)return[];return v.split(",").map(function(it){var p=it.split("~");return{n:D(p[0]||""),v:D(p[1]||""),t:D(p[2]||"")}})}
+function rows(items,empty,team){if(!items.length)return'<div class="empty">'+esc(empty)+'</div>';
+return items.slice(0,N).map(function(r,i){var k=COL[r.n]||COL[r.v];return'<div class="row"><span class="rk">'+(team?"":(i+1))+'</span><span class="dot"'+(k?' style="background:'+k+'"':"")+'></span><span class="nm">'+esc(r.n)+'</span>'+(r.t?'<span class="nt">'+esc(r.t)+'</span>':"")+'<span class="vl">'+esc(r.v)+'</span></div>'}).join("")}
+function board(t,s,w,a,ew,ea,team){return'<div class="board"><div class="bt">'+esc(t)+'<small>'+esc(s)+'</small></div><div class="panel"><div class="ph">THIS WEEK</div>'+rows(w,ew,team)+'</div><div class="panel"><div class="ph">ALL TIME</div>'+rows(a,ea,team)+'</div></div>'}
+function reset(q){var we=parseInt(q.we,10);if(!we)return"-";var s=Math.max(0,we-Math.floor(Date.now()/1000));return Math.floor(s/86400)+"D "+Math.floor(s%86400/3600)+"H "+Math.floor(s%3600/60)+"M"}
+function render(){var q=parse(),h="";ST.forEach(function(c){var k=c[0],team=(k==="hq"||k==="join");
+h+='<div class="st"><header><div><h1>'+c[1]+'</h1><div class="sub">'+c[2]+'</div></div><div class="reset">WEEK RESETS IN<b>'+reset(q)+'</b></div></header><div class="cols">'
++board(c[3],c[4],list(q[k+"_aw"]),list(q[k+"_aa"]),c[7],c[7],team)+board(c[5],c[6],list(q[k+"_bw"]),list(q[k+"_ba"]),c[8],c[8],k==="hq")+'</div></div>'});
+document.getElementById("g").innerHTML=h}
+window.addEventListener("hashchange",render);render();setInterval(render,60000);
+</script></body></html>
